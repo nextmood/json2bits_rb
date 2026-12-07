@@ -89,7 +89,8 @@ Each line of the configuration describes one codec:
 ```
 
 - Keys are alphanumeric (underscores allowed) and become strings when parsed.
-- Comments start with `//`.
+- Comments start with `//`: at the end of a definition, or on a line of their own.
+- Empty lines (or lines of spaces) and comment lines may be placed between definitions, and inside a definition's parentheses or brackets (e.g. between an `XOR` list's entries), to group and explain them.
 - `XOR` uses explicit binary keys (`0xNN:key`) written on `nb_bit_binary_key` bits; `0x00` is reserved as the list terminator.
 
 ### Codec reference

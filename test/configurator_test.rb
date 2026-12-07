@@ -165,6 +165,47 @@ class ConfiguratorTest < Minitest::Test
     assert_equal input, codec_signal.deserialize(reader)
   end
 
+  def test_blank_and_comment_lines_between_definitions_and_inside_lists
+    configuration = <<~TXT
+      // A protocol, commented
+
+      STATIC(endian=little) // globals
+
+      // Addressing
+      nid INTEGER(16)
+
+        // indented comment
+      code INTEGER(8) // trailing comment
+
+      temperature INTEGER(8)
+      alarm VOID
+      signal XOR(8;[
+              // measures
+              0x01:temperature;
+
+              // alarms
+              0x02:alarm // the last one
+              ];
+          nid)
+      // the end
+    TXT
+    assert parsed = @parser.parse(configuration)
+    codecs = parsed.value
+    assert_equal %w[nid code temperature alarm signal], codecs.dictionnary.values.map(&:key)
+    assert_equal "little", codecs.globals("endian")
+
+    signal = codecs.key_2_codec("signal")
+    input = {"temperature" => 20, "nid" => 7}
+    writer = BitStream.new
+    signal.serialize(writer, input)
+    assert_equal input, signal.deserialize(BitStream.new(bytes: writer.bytes.dup))
+  end
+
+  def test_a_comment_line_is_not_a_definition
+    assert_nil @parser.parse("STATIC(endian=big)\n// nid INTEGER(16)\n")
+    assert @parser.parse("STATIC(endian=big)\n// nid INTEGER(16)\ncode INTEGER(8)\n")
+  end
+
   def test_it_should_parse_statics
     assert parsed = @parser.parse("STATIC(endian=big)\ntemperature FLOAT(4;0.0;100.0) STATIC(unit=celsius;precision=2;readonly)\n")
     codecs = parsed.value

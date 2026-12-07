@@ -30,15 +30,23 @@ module Configurator
       elements[0]
     end
 
+    def eol
+      elements[2]
+    end
+
   end
 
   module Configuration1
     def s
-      elements[0]
+      elements[1]
+    end
+
+    def eol
+      elements[3]
     end
 
     def lines
-      elements[3]
+      elements[5]
     end
   end
 
@@ -65,15 +73,19 @@ module Configurator
     end
 
     i0, s0 = index, []
-    r2 = _nt_statics
-    if r2
-      r1 = r2
-    else
-      r1 = instantiate_node(SyntaxNode,input, index...index)
+    s1, i1 = [], index
+    loop do
+      r2 = _nt_filler
+      if r2
+        s1 << r2
+      else
+        break
+      end
     end
+    r1 = instantiate_node(SyntaxNode,input, i1...index, s1)
     s0 << r1
     if r1
-      r4 = _nt_comment
+      r4 = _nt_statics
       if r4
         r3 = r4
       else
@@ -81,75 +93,82 @@ module Configurator
       end
       s0 << r3
       if r3
-        s5, i5 = [], index
-        loop do
-          r6 = _nt_eol
-          if r6
-            s5 << r6
-          else
-            break
-          end
-        end
-        if s5.empty?
-          @index = i5
-          r5 = nil
+        r6 = _nt_comment
+        if r6
+          r5 = r6
         else
-          r5 = instantiate_node(SyntaxNode,input, i5...index, s5)
+          r5 = instantiate_node(SyntaxNode,input, index...index)
         end
         s0 << r5
         if r5
-          s7, i7 = [], index
-          loop do
-            i8, s8 = index, []
-            r9 = _nt_line
-            s8 << r9
-            if r9
-              r11 = _nt_space
-              if r11
-                r10 = r11
+          r7 = _nt_eol
+          s0 << r7
+          if r7
+            s8, i8 = [], index
+            loop do
+              r9 = _nt_filler
+              if r9
+                s8 << r9
               else
-                r10 = instantiate_node(SyntaxNode,input, index...index)
+                break
               end
-              s8 << r10
-              if r10
-                s12, i12 = [], index
-                loop do
-                  r13 = _nt_eol
-                  if r13
-                    s12 << r13
+            end
+            r8 = instantiate_node(SyntaxNode,input, i8...index, s8)
+            s0 << r8
+            if r8
+              s10, i10 = [], index
+              loop do
+                i11, s11 = index, []
+                r12 = _nt_line
+                s11 << r12
+                if r12
+                  r14 = _nt_space
+                  if r14
+                    r13 = r14
                   else
-                    break
+                    r13 = instantiate_node(SyntaxNode,input, index...index)
+                  end
+                  s11 << r13
+                  if r13
+                    r15 = _nt_eol
+                    s11 << r15
+                    if r15
+                      s16, i16 = [], index
+                      loop do
+                        r17 = _nt_filler
+                        if r17
+                          s16 << r17
+                        else
+                          break
+                        end
+                      end
+                      r16 = instantiate_node(SyntaxNode,input, i16...index, s16)
+                      s11 << r16
+                    end
                   end
                 end
-                if s12.empty?
-                  @index = i12
-                  r12 = nil
+                if s11.last
+                  r11 = instantiate_node(SyntaxNode,input, i11...index, s11)
+                  r11.extend(Configuration0)
                 else
-                  r12 = instantiate_node(SyntaxNode,input, i12...index, s12)
+                  @index = i11
+                  r11 = nil
                 end
-                s8 << r12
+                if r11
+                  s10 << r11
+                else
+                  break
+                end
               end
-            end
-            if s8.last
-              r8 = instantiate_node(SyntaxNode,input, i8...index, s8)
-              r8.extend(Configuration0)
-            else
-              @index = i8
-              r8 = nil
-            end
-            if r8
-              s7 << r8
-            else
-              break
+              if s10.empty?
+                @index = i10
+                r10 = nil
+              else
+                r10 = instantiate_node(SyntaxNode,input, i10...index, s10)
+              end
+              s0 << r10
             end
           end
-          if s7.empty?
-            @index = i7
-            r7 = nil
-          else
-            r7 = instantiate_node(SyntaxNode,input, i7...index, s7)
-          end
-          s0 << r7
         end
       end
     end
@@ -1460,11 +1479,15 @@ module Configurator
     end
 
     def loose_space2
-      elements[8]
+      elements[7]
+    end
+
+    def loose_space3
+      elements[9]
     end
 
     def ps
-      elements[9]
+      elements[10]
     end
 
   end
@@ -1547,51 +1570,55 @@ module Configurator
                 r7 = instantiate_node(SyntaxNode,input, i7...index, s7)
                 s0 << r7
                 if r7
-                  if (match_len = has_terminal?("]", false, index))
-                    r11 = true
-                    @index += match_len
-                  else
-                    terminal_parse_failure('"]"')
-                    r11 = nil
-                  end
+                  r11 = _nt_loose_space
                   s0 << r11
                   if r11
-                    r12 = _nt_loose_space
+                    if (match_len = has_terminal?("]", false, index))
+                      r12 = true
+                      @index += match_len
+                    else
+                      terminal_parse_failure('"]"')
+                      r12 = nil
+                    end
                     s0 << r12
                     if r12
-                      s13, i13 = [], index
-                      loop do
-                        i14, s14 = index, []
-                        r15 = _nt_spl
-                        s14 << r15
-                        if r15
-                          r16 = _nt_prefix_key
-                          s14 << r16
-                        end
-                        if s14.last
-                          r14 = instantiate_node(SyntaxNode,input, i14...index, s14)
-                          r14.extend(CodecXor1)
-                        else
-                          @index = i14
-                          r14 = nil
-                        end
-                        if r14
-                          s13 << r14
-                        else
-                          break
-                        end
-                      end
-                      r13 = instantiate_node(SyntaxNode,input, i13...index, s13)
+                      r13 = _nt_loose_space
                       s0 << r13
                       if r13
-                        if (match_len = has_terminal?(")", false, index))
-                          r17 = true
-                          @index += match_len
-                        else
-                          terminal_parse_failure('")"')
-                          r17 = nil
+                        s14, i14 = [], index
+                        loop do
+                          i15, s15 = index, []
+                          r16 = _nt_spl
+                          s15 << r16
+                          if r16
+                            r17 = _nt_prefix_key
+                            s15 << r17
+                          end
+                          if s15.last
+                            r15 = instantiate_node(SyntaxNode,input, i15...index, s15)
+                            r15.extend(CodecXor1)
+                          else
+                            @index = i15
+                            r15 = nil
+                          end
+                          if r15
+                            s14 << r15
+                          else
+                            break
+                          end
                         end
-                        s0 << r17
+                        r14 = instantiate_node(SyntaxNode,input, i14...index, s14)
+                        s0 << r14
+                        if r14
+                          if (match_len = has_terminal?(")", false, index))
+                            r18 = true
+                            @index += match_len
+                          else
+                            terminal_parse_failure('")"')
+                            r18 = nil
+                          end
+                          s0 << r18
+                        end
                       end
                     end
                   end
@@ -2600,8 +2627,14 @@ module Configurator
           r3 = SyntaxNode.new(input, (index-1)...index) if r3 == true
           r1 = r3
         else
-          @index = i1
-          r1 = nil
+          r4 = _nt_comment
+          if r4
+            r4 = SyntaxNode.new(input, (index-1)...index) if r4 == true
+            r1 = r4
+          else
+            @index = i1
+            r1 = nil
+          end
         end
       end
       if r1
@@ -2613,6 +2646,57 @@ module Configurator
     r0 = instantiate_node(SyntaxNode,input, i0...index, s0)
 
     node_cache[:loose_space][start_index] = r0
+
+    r0
+  end
+
+  module Filler0
+    def eol
+      elements[2]
+    end
+  end
+
+  def _nt_filler
+    start_index = index
+    if node_cache[:filler].has_key?(index)
+      cached = node_cache[:filler][index]
+      if cached
+        node_cache[:filler][index] = cached = SyntaxNode.new(input, index...(index + 1)) if cached == true
+        @index = cached.interval.end
+      end
+      return cached
+    end
+
+    i0, s0 = index, []
+    r2 = _nt_space
+    if r2
+      r1 = r2
+    else
+      r1 = instantiate_node(SyntaxNode,input, index...index)
+    end
+    s0 << r1
+    if r1
+      r4 = _nt_comment
+      if r4
+        r3 = r4
+      else
+        r3 = instantiate_node(SyntaxNode,input, index...index)
+      end
+      s0 << r3
+      if r3
+        r5 = _nt_eol
+        s0 << r5
+      end
+    end
+    if s0.last
+      r0 = instantiate_node(SyntaxNode,input, i0...index, s0)
+      r0.extend(Filler0)
+    else
+      @index = i0
+      r0 = nil
+    end
+
+    node_cache[:filler][start_index] = r0
 
     r0
   end

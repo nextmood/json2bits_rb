@@ -17,9 +17,10 @@
 
 grammar Configurator
 
+  # Between definitions, any number of filler lines: empty, spaces only, or a comment alone (// …)
   rule configuration
-    s:statics? comment? eol+
-    lines:(line space? eol+)+ {
+    filler* s:statics? comment? eol filler*
+    lines:(line space? eol filler*)+ {
         def value
           statics = 1
           lines.elements.inject(Codecs.new(globals: s.value)) do |codecs, elt| 
@@ -175,7 +176,7 @@ grammar Configurator
 
 
   rule codec_xor
-    "XOR(" integer spl "[" loose_space b:binary_key bs:(spl binary_key)* "]" loose_space ps:(spl prefix_key)* ")" {
+    "XOR(" integer spl "[" loose_space b:binary_key bs:(spl binary_key)* loose_space "]" loose_space ps:(spl prefix_key)* ")" {
       def value
         {
           codec_type: "CodecXor",
@@ -288,8 +289,14 @@ grammar Configurator
     loose_space ";" loose_space
   end
 
+  # Inside a definition's parentheses or brackets (e.g. the XOR lists): spaces, new lines and comments
   rule loose_space
-    (space / eol)*
+    (space / eol / comment)*
+  end
+
+  # A line with no definition: empty, spaces only, or a comment alone
+  rule filler
+    space? comment? eol
   end
 
   rule space
